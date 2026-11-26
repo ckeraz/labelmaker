@@ -1,0 +1,323 @@
+import {
+  createBarcodeElement,
+  defaultTextStyle,
+  createLineElement,
+  createQrCodeElement,
+  createTextElement,
+  quantityVisibility,
+  TEMPLATE_SCHEMA_VERSION,
+  type LabelTemplate,
+  type TextStyle,
+} from "@/domain/template";
+
+/**
+ * Polished demo templates seeded on first run. Every quantity element uses
+ * conditional visibility (`quantity` must exist) so a template works cleanly
+ * both with and without a packed quantity.
+ */
+
+const text = (
+  id: string,
+  content: string,
+  box: { xMm: number; yMm: number; widthMm: number; heightMm: number },
+  style: Partial<TextStyle>,
+  extra: Partial<ReturnType<typeof createTextElement>> = {},
+) =>
+  createTextElement({
+    id,
+    name: id,
+    content,
+    ...box,
+    ...extra,
+    style: { ...defaultTextStyle(), ...style },
+    visibility: extra.visibility ?? { kind: "always" },
+  });
+
+const base = (over: Partial<LabelTemplate> & { id: string; name: string; widthMm: number; heightMm: number }): LabelTemplate => ({
+  schemaVersion: TEMPLATE_SCHEMA_VERSION,
+  description: "",
+  marginMm: { top: 2, right: 2, bottom: 2, left: 2 },
+  background: null,
+  gridSizeMm: 1,
+  snapToGrid: true,
+  snapToElements: true,
+  favorite: false,
+  associations: { skus: [], categories: [], families: [] },
+  createdAt: 1700000000000,
+  updatedAt: 1700000000000,
+  elements: [],
+  ...over,
+});
+
+const OPTIONS_BINDING = '{{joinOptions option1 option2 option3 separator=" / "}}';
+
+export const DEMO_TEMPLATES: LabelTemplate[] = [
+  base({
+    id: "tpl-standard-62x50",
+    name: "Standard Product Label",
+    description: "Default product label — SKU, description, options, optional packed quantity.",
+    widthMm: 62,
+    heightMm: 50,
+    elements: [
+      text(
+        "sku",
+        "{{sku}}",
+        { xMm: 3, yMm: 3, widthMm: 56, heightMm: 7 },
+        { fontSizePt: 13, fontWeight: 800, overflow: "ellipsis" },
+      ),
+      text(
+        "description",
+        "{{description}}",
+        { xMm: 3, yMm: 10.5, widthMm: 56, heightMm: 11 },
+        { fontSizePt: 9.5, fontWeight: 700, overflow: "wrap-shrink", minFontSizePt: 6 },
+      ),
+      text(
+        "options",
+        OPTIONS_BINDING,
+        { xMm: 3, yMm: 22, widthMm: 56, heightMm: 5 },
+        { fontSizePt: 8.5, fontWeight: 400, overflow: "ellipsis" },
+      ),
+      createLineElement({
+        id: "divider",
+        name: "divider",
+        xMm: 3,
+        yMm: 28.5,
+        widthMm: 56,
+        heightMm: 0.35,
+        strokeWidthMm: 0.35,
+      }),
+      text(
+        "quantity",
+        "QTY: {{quantity}}",
+        { xMm: 3, yMm: 30, widthMm: 56, heightMm: 7 },
+        { fontSizePt: 12, fontWeight: 800, overflow: "ellipsis" },
+        { visibility: quantityVisibility },
+      ),
+      createBarcodeElement({
+        id: "barcode",
+        name: "barcode",
+        content: "{{sku}}",
+        xMm: 3,
+        yMm: 38,
+        widthMm: 56,
+        heightMm: 9,
+        showText: true,
+        fontSizePt: 7,
+      }),
+    ],
+  }),
+  base({
+    id: "tpl-compact-50x30",
+    name: "Compact Product Label",
+    description: "Small 50 × 30 mm label for tight packaging.",
+    widthMm: 50,
+    heightMm: 30,
+    elements: [
+      text(
+        "sku",
+        "{{sku}}",
+        { xMm: 2, yMm: 2, widthMm: 46, heightMm: 5.5 },
+        { fontSizePt: 10, fontWeight: 800, overflow: "ellipsis" },
+      ),
+      text(
+        "description",
+        "{{description}}",
+        { xMm: 2, yMm: 7.5, widthMm: 46, heightMm: 8 },
+        { fontSizePt: 7.5, fontWeight: 700, overflow: "wrap-shrink", minFontSizePt: 4.5 },
+      ),
+      text(
+        "options",
+        OPTIONS_BINDING,
+        { xMm: 2, yMm: 16, widthMm: 46, heightMm: 4 },
+        { fontSizePt: 6.5, fontWeight: 400, overflow: "ellipsis" },
+      ),
+      text(
+        "quantity",
+        "QTY: {{quantity}}",
+        { xMm: 2, yMm: 20.5, widthMm: 46, heightMm: 7 },
+        { fontSizePt: 10, fontWeight: 800, overflow: "ellipsis" },
+        { visibility: quantityVisibility },
+      ),
+    ],
+  }),
+  base({
+    id: "tpl-large-100x50",
+    name: "Large Product Label",
+    description: "Wide 100 × 50 mm label with QR and barcode.",
+    widthMm: 100,
+    heightMm: 50,
+    elements: [
+      text(
+        "sku",
+        "{{sku}}",
+        { xMm: 3, yMm: 3, widthMm: 68, heightMm: 8 },
+        { fontSizePt: 15, fontWeight: 800, overflow: "ellipsis" },
+      ),
+      text(
+        "description",
+        "{{description}}",
+        { xMm: 3, yMm: 11.5, widthMm: 68, heightMm: 10 },
+        { fontSizePt: 10.5, fontWeight: 700, overflow: "wrap-shrink", minFontSizePt: 6.5 },
+      ),
+      text(
+        "options",
+        OPTIONS_BINDING,
+        { xMm: 3, yMm: 22, widthMm: 68, heightMm: 5.5 },
+        { fontSizePt: 9, fontWeight: 400, overflow: "ellipsis" },
+      ),
+      text(
+        "quantity",
+        "QTY: {{quantity}}",
+        { xMm: 3, yMm: 28, widthMm: 68, heightMm: 8 },
+        { fontSizePt: 13, fontWeight: 800, overflow: "ellipsis" },
+        { visibility: quantityVisibility },
+      ),
+      createLineElement({
+        id: "divider",
+        name: "divider",
+        xMm: 3,
+        yMm: 36.5,
+        widthMm: 94,
+        heightMm: 0.35,
+        strokeWidthMm: 0.35,
+      }),
+      createBarcodeElement({
+        id: "barcode",
+        name: "barcode",
+        content: "{{sku}}",
+        xMm: 3,
+        yMm: 38,
+        widthMm: 68,
+        heightMm: 9,
+        showText: true,
+        fontSizePt: 7.5,
+      }),
+      createQrCodeElement({
+        id: "qr",
+        name: "qr",
+        content: "{{sku}}",
+        xMm: 76,
+        yMm: 3,
+        widthMm: 21,
+        heightMm: 21,
+        ecc: "M",
+      }),
+    ],
+  }),
+  base({
+    id: "tpl-barcode-80x50",
+    name: "Barcode Product Label",
+    description: "Large scannable barcode with product identification.",
+    widthMm: 80,
+    heightMm: 50,
+    elements: [
+      createBarcodeElement({
+        id: "barcode",
+        name: "barcode",
+        content: "{{sku}}",
+        xMm: 3,
+        yMm: 3,
+        widthMm: 74,
+        heightMm: 22,
+        showText: true,
+        fontSizePt: 9,
+      }),
+      text(
+        "sku",
+        "{{sku}}",
+        { xMm: 3, yMm: 27, widthMm: 74, heightMm: 7 },
+        { fontSizePt: 12, fontWeight: 800, overflow: "ellipsis" },
+      ),
+      text(
+        "description",
+        "{{description}}",
+        { xMm: 3, yMm: 34, widthMm: 74, heightMm: 9 },
+        { fontSizePt: 9, fontWeight: 700, overflow: "wrap-shrink", minFontSizePt: 5.5 },
+      ),
+      text(
+        "options",
+        OPTIONS_BINDING,
+        { xMm: 3, yMm: 43, widthMm: 40, heightMm: 4.5 },
+        { fontSizePt: 7.5, fontWeight: 400, overflow: "ellipsis" },
+      ),
+      text(
+        "quantity",
+        "QTY: {{quantity}}",
+        { xMm: 44, yMm: 42.5, widthMm: 33, heightMm: 6 },
+        { fontSizePt: 11, fontWeight: 800, textAlign: "right", overflow: "ellipsis" },
+        { visibility: quantityVisibility },
+      ),
+    ],
+  }),
+  base({
+    id: "tpl-sku-only-40x30",
+    name: "SKU Only",
+    description: "Minimal code-only label for bins and shelves.",
+    widthMm: 40,
+    heightMm: 30,
+    elements: [
+      text(
+        "sku",
+        "{{sku}}",
+        { xMm: 3, yMm: 5, widthMm: 34, heightMm: 9 },
+        { fontSizePt: 15, fontWeight: 800, textAlign: "center", overflow: "ellipsis" },
+      ),
+      createBarcodeElement({
+        id: "barcode",
+        name: "barcode",
+        content: "{{sku}}",
+        xMm: 3,
+        yMm: 16,
+        widthMm: 34,
+        heightMm: 11,
+        showText: true,
+        fontSizePt: 7,
+      }),
+    ],
+  }),
+  base({
+    id: "tpl-product-qty-62x50",
+    name: "Product + Optional Quantity",
+    description:
+      "Demonstrates conditional quantity rendering: the QTY block collapses cleanly when no packed quantity is entered.",
+    widthMm: 62,
+    heightMm: 50,
+    elements: [
+      text(
+        "sku",
+        "{{sku}}",
+        { xMm: 3, yMm: 3, widthMm: 56, heightMm: 7 },
+        { fontSizePt: 12, fontWeight: 800, overflow: "ellipsis" },
+      ),
+      text(
+        "description",
+        "{{description}}",
+        { xMm: 3, yMm: 10.5, widthMm: 56, heightMm: 10 },
+        { fontSizePt: 9, fontWeight: 700, overflow: "wrap-shrink", minFontSizePt: 5.5 },
+      ),
+      text(
+        "options",
+        OPTIONS_BINDING,
+        { xMm: 3, yMm: 21, widthMm: 56, heightMm: 5 },
+        { fontSizePt: 8, fontWeight: 400, overflow: "ellipsis" },
+      ),
+      text(
+        "quantity",
+        "QTY: {{quantity}}",
+        { xMm: 3, yMm: 27, widthMm: 56, heightMm: 12 },
+        { fontSizePt: 20, fontWeight: 800, overflow: "ellipsis" },
+        { visibility: quantityVisibility },
+      ),
+      createBarcodeElement({
+        id: "barcode",
+        name: "barcode",
+        content: "{{sku}}",
+        xMm: 3,
+        yMm: 40.5,
+        widthMm: 56,
+        heightMm: 7,
+        showText: false,
+      }),
+    ],
+  }),
+];
